@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PinkFood — Pesan Makanan</title>
+<style>
+:root{
+  --pink:#ff3b81; --pink2:#ff6b9d; --light:#fff3f7; --dark:#25252b;
+  --muted:#777780; --card:#fff; --line:#f0e2e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8f8fa;color:var(--dark)}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1180px;margin:auto;min-height:100vh;background:#fff}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;padding:15px 22px}
+.logo{font-size:25px;font-weight:900;color:var(--pink)}
+.logo span{color:#222}
+.search{flex:1;display:flex;background:#f6f6f8;border-radius:14px;padding:11px 14px;gap:9px}
+.search input{width:100%;border:0;outline:0;background:transparent}
+.cart{position:relative;background:var(--pink);color:white;width:44px;height:44px;border-radius:13px;font-size:20px}
+.badge{position:absolute;right:-5px;top:-5px;background:#222;color:#fff;border-radius:99px;font-size:11px;min-width:19px;padding:3px}
+main{padding:22px}
+.location{display:flex;align-items:center;gap:10px;background:var(--light);padding:14px 16px;border-radius:16px;margin-bottom:22px}
+.location b{display:block;font-size:13px;color:var(--muted)}
+.location div:last-child{font-size:14px;font-weight:650}
+.hero{background:linear-gradient(120deg,#ff3b81,#ff8fb4);color:#fff;border-radius:24px;padding:28px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;margin-bottom:25px}
+.hero h1{font-size:clamp(28px,5vw,45px);line-height:1.05;margin-bottom:10px}
+.hero p{max-width:530px;opacity:.95}
+.hero .emoji{font-size:85px;transform:rotate(-8deg)}
+.chips{display:flex;gap:10px;overflow:auto;padding-bottom:5px;margin-bottom:25px}
+.chip{white-space:nowrap;background:#fff;border:1px solid var(--line);padding:10px 15px;border-radius:999px}
+.chip.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:10px 0 15px}
+.section-title h2{font-size:21px}
+.section-title small{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 5px 18px rgba(35,20,30,.05)}
+.food-img{height:145px;display:grid;place-items:center;font-size:70px;background:linear-gradient(135deg,#ffe3ec,#fff7fa)}
+.card-body{padding:13px}
+.card h3{font-size:16px;margin-bottom:5px}
+.desc{font-size:12px;color:var(--muted);height:32px}
+.rating{font-size:12px;margin:7px 0;color:#777}
+.price{font-weight:800;color:var(--pink)}
+.add{width:34px;height:34px;border-radius:10px;background:var(--pink);color:#fff;font-size:21px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+footer{margin-top:35px;background:#24242a;color:#ddd;padding:28px 22px;border-radius:24px 24px 0 0}
+footer b{color:#fff}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:30;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:min(600px,100%);border-radius:24px 24px 0 0;padding:22px;max-height:85vh;overflow:auto}
+.modal h2{margin-bottom:15px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qty button{width:28px;height:28px;border-radius:8px;background:#ffe0eb;color:#d62263}
+.checkout{width:100%;padding:14px;border-radius:13px;background:var(--pink);color:#fff;font-weight:800;margin-top:15px}
+.close{float:right;background:#f4f4f6;border-radius:50%;width:32px;height:32px}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-top:15px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.nav{padding:12px 14px}.logo{font-size:21px}.search{order:3;flex-basis:100%}.nav{flex-wrap:wrap;gap:10px}.grid{grid-template-columns:repeat(2,1fr)}main{padding:14px}.hero{padding:22px}.hero .emoji{font-size:60px}.food-img{height:120px;font-size:58px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="nav">
+    <div class="logo">Pink<span>Food</span></div>
+    <div class="search">🔎 <input id="search" placeholder="Cari makanan atau minuman..." /></div>
+    <button class="cart" onclick="openCart()">🛒<span class="badge" id="badge">0</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="location">📍 <div><b>Antar ke</b><span>9PF4+427, Wonosari, Tahunan, Jepara, Jawa Tengah 59451</span></div></div>
+
+  <section class="hero">
+    <div><h1>Laper? Gas! 💗</h1><p>Pesan makanan favoritmu dengan tampilan simpel, cepat, dan nyaman.</p></div>
+    <div class="emoji">🍜</div>
+  </section>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="section-title"><h2>Rekomendasi buat kamu</h2><small>Gratis ongkir*</small></div>
+  <div class="grid" id="foods"></div>
+
+  <footer>
+    <b>PinkFood</b><br><br>
+    Demo aplikasi pesan-antar makanan dengan tema pink & putih.<br>
+    <small>Alamat pengantaran: 9PF4+427, Wonosari, Tahunan, Jepara, Jawa Tengah 59451</small>
+  </footer>
+</main>
+</div>
+
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeCart()">
+  <div class="modal">
+    <button class="close" onclick="closeCart()">✕</button>
+    <h2>Keranjang 🛍️</h2>
+    <div id="cartItems"></div>
+    <div class="total"><span>Total</span><span id="total">Rp0</span></div>
+    <button class="checkout" onclick="checkout()">Pesan Sekarang</button>
+  </div>
+</div>
+
+<script>
+const foods=[
+ {id:1,name:"Nasi Goreng Spesial",cat:"Nasi",price:18000,emoji:"🍳",desc:"Nasi goreng gurih dengan telur dan topping pilihan",rating:"4.8"},
+ {id:2,name:"Mie Ayam Bakso",cat:"Mie",price:16000,emoji:"🍜",desc:"Mie ayam hangat, ayam cincang, dan bakso",rating:"4.9"},
+ {id:3,name:"Ayam Geprek",cat:"Ayam",price:19000,emoji:"🍗",desc:"Ayam crispy dengan sambal geprek pedas",rating:"4.8"},
+ {id:4,name:"Seblak Komplit",cat:"Snack",price:15000,emoji:"🥘",desc:"Seblak pedas dengan topping komplit",rating:"4.7"},
+ {id:5,name:"Es Teh Manis",cat:"Minuman",price:5000,emoji:"🧋",desc:"Teh manis dingin menyegarkan",rating:"4.9"},
+ {id:6,name:"Burger Cheese",cat:"Snack",price:22000,emoji:"🍔",desc:"Burger juicy dengan keju dan saus spesial",rating:"4.8"},
+ {id:7,name:"Soto Ayam",cat:"Nasi",price:17000,emoji:"🍲",desc:"Soto ayam hangat dengan kuah gurih",rating:"4.8"},
+ {id:8,name:"Jus Alpukat",cat:"Minuman",price:12000,emoji:"🥑",desc:"Alpukat creamy dan segar",rating:"4.7"}
+];
+let cart={}; let active="Semua";
+
+const cats=["Semua",...new Set(foods.map(x=>x.cat))];
+document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip ${c==="Semua"?"active":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+
+function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n)}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=foods.filter(x=>(active==="Semua"||x.cat===active)&&x.name.toLowerCase().includes(q));
+ document.getElementById("foods").innerHTML=list.length?list.map(x=>`
+ <article class="card">
+  <div class="food-img">${x.emoji}</div>
+  <div class="card-body"><h3>${x.name}</h3><div class="desc">${x.desc}</div><div class="rating">⭐ ${x.rating} · ${x.cat}</div>
+  <div class="card-foot"><span class="price">${rupiah(x.price)}</span><button class="add" onclick="add(${x.id})">+</button></div></div>
+ </article>`).join(""):`<div class="empty">Makanan tidak ditemukan 😅</div>`;
+ updateBadge();
+}
+function setCat(c){active=c;document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b.textContent===c));render()}
+function add(id){cart[id]=(cart[id]||0)+1;updateBadge()}
+function updateBadge(){document.getElementById("badge").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function openCart(){
+ document.getElementById("modal").style.display="flex";
+ const entries=Object.entries(cart);
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,qty])=>{
+   const x=foods.find(f=>f.id==id); return `<div class="row"><div><b>${x.emoji} ${x.name}</b><br><small>${rupiah(x.price)}</small></div><div class="qty"><button onclick="change(${id},-1)">−</button> ${qty} <button onclick="change(${id},1)">+</button></div></div>`;
+ }).join(""):"<div class='empty'>Keranjang masih kosong 🛒</div>";
+ const total=entries.reduce((s,[id,q])=>s+foods.find(f=>f.id==id).price*q,0);
+ document.getElementById("total").textContent=rupiah(total);
+}
+function change(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];openCart();updateBadge()}
+function closeCart(){document.getElementById("modal").style.display="none"}
+function checkout(){
+ if(!Object.keys(cart).length){alert("Keranjang masih kosong.");return}
+ const address = "9PF4+427, Wonosari, Tahunan, Kabupaten Jepara, Jawa Tengah 59451";
+ let message = "Halo PinkFood! Saya ingin memesan:%0A%0A";
+ let total = 0;
+ Object.entries(cart).forEach(([id,qty])=>{
+   const x = foods.find(f=>f.id==id);
+   const subtotal = x.price * qty;
+   total += subtotal;
+   message += `• ${x.name} x${qty} = ${rupiah(subtotal)}%0A`;
+ });
+ message += `%0ATotal: ${rupiah(total)}%0AAlamat: ${address}`;
+ const phone = "6285646780051";
+ window.open(`https://wa.me/${phone}?text=${message}`, "_blank");
+}
+document.getElementById("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
